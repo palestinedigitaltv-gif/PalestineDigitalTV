@@ -3,6 +3,9 @@ name: Build AAB API 36
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -162,17 +165,28 @@ jobs:
           }
           EOF
 
-      - name: Generate Keystore
+      - name: Generate Keystore and PEM Certificate
         run: |
-          keytool -genkey -v -keystore app/release.keystore -alias palestinekey -keyalg RSA -keysize 2048 -validity 10000 -storepass palestine2026 -keypass palestine2026 -dname "CN=PalestineDigitalTV, OU=Media, O=PalestineDigitalTV, L=Gaza, S=Palestine, C=PS"
+          if [ ! -f release.keystore ]; then
+            keytool -genkey -v -keystore release.keystore -alias palestinekey -keyalg RSA -keysize 2048 -validity 10000 -storepass palestine2026 -keypass palestine2026 -dname "CN=PalestineDigitalTV, OU=Media, O=PalestineDigitalTV, L=Gaza, S=Palestine, C=PS"
+            git config user.name "github-actions"
+            git config user.email "github-actions@github.com"
+            git add release.keystore
+            git commit -m "Save permanent release keystore"
+            git push
+          fi
+          cp release.keystore app/release.keystore
+          keytool -export -rfc -keystore release.keystore -alias palestinekey -storepass palestine2026 -file upload_certificate.pem
 
       - name: Setup Gradle and Build AAB
         run: |
           gradle wrapper --gradle-version 8.9
           ./gradlew bundleRelease
 
-      - name: Upload AAB
+      - name: Upload AAB and Certificate
         uses: actions/upload-artifact@v4
         with:
           name: app-release-aab
-          path: app/build/outputs/bundle/release/app-release.aab
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            upload_certificate.pem
