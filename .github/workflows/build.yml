@@ -100,12 +100,16 @@ jobs:
           </resources>
           EOF
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+                  NS_ANDROID=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
+          NS_TOOLS=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vdG9vbHM=" | base64 -d)
+            
 
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="%s" xmlns:tools="%s">\n' "$NS_ANDROID" "$NS_TOOLS" > app/src/main/AndroidManifest.xml
+
+          cat << 'EOF' >> app/src/main/AndroidManifest.xml
               <uses-permission android:name="android.permission.INTERNET" />
               <application
+                  tools:replace="android:theme,android:label"
                   android:allowBackup="true"
                   android:label="@string/app_name"
                   android:usesCleartextTraffic="true"
@@ -134,7 +138,6 @@ jobs:
 
           public class MainActivity extends AppCompatActivity {
               private WebView webView;
-                  
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -145,8 +148,7 @@ jobs:
                   webSettings.setJavaScriptEnabled(true);
                   webSettings.setDomStorageEnabled(true);
                   webView.setWebViewClient(new WebViewClient());
-                                    webView.loadUrl("https://youtube.com" + "/@PalestineDigitalTV");
-
+                  webView.loadUrl("https://www.youtube.com" + "/@PalestineDigitalTV");
               }
 
               @Override
