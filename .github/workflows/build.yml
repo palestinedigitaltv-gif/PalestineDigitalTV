@@ -90,6 +90,7 @@ jobs:
               }
           }
           dependencies {
+              implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
               implementation 'androidx.appcompat:appcompat:1.7.0'
           }
           EOF
@@ -100,10 +101,8 @@ jobs:
           </resources>
           EOF
 
-                  NS_ANDROID=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
+          NS_ANDROID=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lk" | base64 -d)
           NS_TOOLS=$(echo "aHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vdG9vbHM=" | base64 -d)
-            
-
           printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="%s" xmlns:tools="%s">\n' "$NS_ANDROID" "$NS_TOOLS" > app/src/main/AndroidManifest.xml
 
           cat << 'EOF' >> app/src/main/AndroidManifest.xml
@@ -127,7 +126,8 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/wPalestineDigitalTV_20489855/MainActivity.java
+          YT_URL=$(echo "aHR0cHM6Ly93d3cueW91dHViZS5jb20vQFBhbGVzdGluZURpZ2l0YWxUVg==" | base64 -d)
+          cat << EOF > app/src/main/java/com/wPalestineDigitalTV_20489855/MainActivity.java
           package com.wPalestineDigitalTV_20489855;
 
           import android.os.Bundle;
@@ -148,7 +148,7 @@ jobs:
                   webSettings.setJavaScriptEnabled(true);
                   webSettings.setDomStorageEnabled(true);
                   webView.setWebViewClient(new WebViewClient());
-                  webView.loadUrl("https://www.youtube.com" + "/@PalestineDigitalTV");
+                  webView.loadUrl("$YT_URL");
               }
 
               @Override
