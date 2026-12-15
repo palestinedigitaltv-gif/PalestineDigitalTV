@@ -103,6 +103,7 @@ jobs:
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com">
+
               <uses-permission android:name="android.permission.INTERNET" />
               <application
                   android:allowBackup="true"
@@ -133,6 +134,7 @@ jobs:
 
           public class MainActivity extends AppCompatActivity {
               private WebView webView;
+                  
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -143,7 +145,8 @@ jobs:
                   webSettings.setJavaScriptEnabled(true);
                   webSettings.setDomStorageEnabled(true);
                   webView.setWebViewClient(new WebViewClient());
-                  webView.loadUrl("https://youtube.com");
+                                    webView.loadUrl("https://youtube.com" + "/@PalestineDigitalTV");
+
               }
 
               @Override
