@@ -1,33 +1,31 @@
-name: Build Signed AAB (API 36)
+name: Build AAB API 36
+
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK (API 36)
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android 36 SDK & Build Tools
+      - name: Install Android SDK 36
         run: |
-          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Generate Android WebView Project
+      - name: Generate Android Project
         run: |
           mkdir -p app/src/main/java/com/wPalestineDigitalTV_20489855
           mkdir -p app/src/main/res/values
-          mkdir -p app/src/main/res/mipmap-anydpi-v26
-          mkdir -p app/src/main/res/drawable
-
+          
           cat << 'EOF' > settings.gradle
           pluginManagement {
               repositories {
@@ -49,12 +47,12 @@ jobs:
 
           cat << 'EOF' > build.gradle
           plugins {
-              id 'com.android.application' version '8.9.0' apply false
+              id 'com.android.application' version '8.7.0' apply false
           }
           EOF
 
           cat << 'EOF' > gradle.properties
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          org.gradle.jvmargs=-Xmx2048m
           android.useAndroidX=true
           EOF
 
@@ -70,14 +68,14 @@ jobs:
                   minSdk 24
                   targetSdk 36
                   versionCode 2
-                  versionName "1.0.1"
+                  versionName "1.1"
               }
               signingConfigs {
                   release {
                       storeFile file("release.keystore")
-                      storePassword "palestinedigitaltv"
-                      keyAlias "palestinedigitaltv"
-                      keyPassword "palestinedigitaltv"
+                      storePassword "palestine2026"
+                      keyAlias "palestinekey"
+                      keyPassword "palestine2026"
                   }
               }
               buildTypes {
@@ -96,22 +94,25 @@ jobs:
           }
           EOF
 
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">تلفزيون فلسطين الرقمية</string>
+          </resources>
+          EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
                   android:allowBackup="true"
-                  android:icon="@mipmap/ic_launcher"
-                  android:label="تلفزيون فلسطين الرقمية"
-                  android:supportsRtl="true"
-                  android:theme="@style/Theme.AppCompat.Light.NoActionBar"
-                  android:usesCleartextTraffic="true">
+                  android:label="@string/app_name"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
                   <activity
                       android:name=".MainActivity"
-                      android:configChanges="orientation|screenSize|keyboardHidden"
-                      android:exported="true">
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
@@ -121,41 +122,13 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_foreground.xml
-          <vector xmlns:android="http://android.com"
-              android:width="108dp"
-              android:height="108dp"
-              android:viewportWidth="108"
-              android:viewportHeight="108">
-              <path
-                  android:fillColor="#FFFFFF"
-                  android:pathData="M42,36 L72,54 L42,72 Z" />
-          </vector>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/values/colors.xml
-          <resources>
-              <color name="ic_launcher_background">#007A3D</color>
-          </resources>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://android.com">
-              <background android:drawable="@color/ic_launcher_background" />
-              <foreground android:drawable="@drawable/ic_launcher_foreground" />
-          </adaptive-icon>
-          EOF
-
           cat << 'EOF' > app/src/main/java/com/wPalestineDigitalTV_20489855/MainActivity.java
           package com.wPalestineDigitalTV_20489855;
 
           import android.os.Bundle;
-          import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import androidx.activity.OnBackPressedCallback;
           import androidx.appcompat.app.AppCompatActivity;
 
           public class MainActivity extends AppCompatActivity {
@@ -166,41 +139,35 @@ jobs:
                   super.onCreate(savedInstanceState);
                   webView = new WebView(this);
                   setContentView(webView);
-
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setMediaPlaybackRequiresUserGesture(false);
-
+                  WebSettings webSettings = webView.getSettings();
+                  webSettings.setJavaScriptEnabled(true);
+                  webSettings.setDomStorageEnabled(true);
                   webView.setWebViewClient(new WebViewClient());
-                  webView.setWebChromeClient(new WebChromeClient());
                   webView.loadUrl("https://youtube.com");
+              }
 
-                  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                      @Override
-                      public void handleOnBackPressed() {
-                          if (webView.canGoBack()) {
-                              webView.goBack();
-                          } else {
-                              finish();
-                          }
-                      }
-                  });
+              @Override
+              public void onBackPressed() {
+                  if (webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
               }
           }
           EOF
 
       - name: Generate Keystore
         run: |
-          keytool -genkey -v -keystore app/release.keystore -alias palestinedigitaltv -keyalg RSA -keysize 2048 -validity 10000 -storepass palestinedigitaltv -keypass palestinedigitaltv -dname "CN=PalestineDigitalTV, OU=TV, O=PalestineDigitalTV, L=Gaza, S=Palestine, C=PS"
+          keytool -genkey -v -keystore app/release.keystore -alias palestinekey -keyalg RSA -keysize 2048 -validity 10000 -storepass palestine2026 -keypass palestine2026 -dname "CN=PalestineDigitalTV, OU=Media, O=PalestineDigitalTV, L=Gaza, S=Palestine, C=PS"
 
-      - name: Build Release AAB
+      - name: Setup Gradle and Build AAB
         run: |
-          gradle wrapper --gradle-version 8.11.1
+          gradle wrapper --gradle-version 8.9
           ./gradlew bundleRelease
 
-      - name: Upload AAB Artifact
+      - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-          name: PalestineDigitalTV-API36-Release
+          name: app-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
