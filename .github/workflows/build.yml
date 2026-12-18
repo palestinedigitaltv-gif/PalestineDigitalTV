@@ -70,8 +70,8 @@ jobs:
                   applicationId "com.wPalestineDigitalTV_20489855"
                   minSdk 24
                   targetSdk 36
-                  versionCode 2
-                  versionName "1.1"
+                  versionCode 3
+                  versionName "1.2"
               }
               signingConfigs {
                   release {
@@ -129,7 +129,7 @@ jobs:
           </manifest>
           EOF
 
-          YT_URL=$(echo "aHR0cHM6Ly93d3cueW91dHViZS5jb20vQFBhbGVzdGluZURpZ2l0YWxUVg==" | base64 -d)
+          SITE_URL=$(echo "aHR0cHM6Ly9zaXRlcy5nb29nbGUuY29tL3ZpZXcvcGFsZXN0aW5lZGlnaXRhbHR2" | base64 -d)
           cat << EOF > app/src/main/java/com/wPalestineDigitalTV_20489855/MainActivity.java
           package com.wPalestineDigitalTV_20489855;
 
@@ -151,7 +151,7 @@ jobs:
                   webSettings.setJavaScriptEnabled(true);
                   webSettings.setDomStorageEnabled(true);
                   webView.setWebViewClient(new WebViewClient());
-                  webView.loadUrl("$YT_URL");
+                  webView.loadUrl("$SITE_URL");
               }
 
               @Override
